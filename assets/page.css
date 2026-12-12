@@ -58,3 +58,88 @@ h1 {
 .px-o { fill: #6a6a80; }  /* lighter outline so icons read on the dark panel */
 .px-f { fill: #fff; }
 .px-s { fill: color-mix(in srgb, var(--c) 55%, #fff); }
+
+/* ---------- Contact: one big link ---------- */
+.big-link {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 10px 0 8px;
+  padding: 20px 22px;
+  background: var(--c);
+  border: 4px solid var(--paper);
+  box-shadow: 6px 6px 0 #000;
+  color: var(--paper);
+  text-decoration: none;
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+}
+.panel a.big-link { color: var(--paper); }
+.big-link-label { font-size: clamp(16px, 3.5vw, 24px); text-shadow: 3px 3px 0 #000; }
+.big-link-handle { font-family: var(--font-body); font-size: 28px; text-shadow: 2px 2px 0 #000; }
+.big-link-arrow { margin-left: auto; font-size: 18px; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+.big-link:hover,
+.big-link:focus-visible {
+  outline: none;
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0 #000;
+}
+.big-link:hover .big-link-arrow,
+.big-link:focus-visible .big-link-arrow { animation: blink 0.6s steps(1) infinite; }
+
+/* ---------- About: photo + text entries ---------- */
+.panel-wide { max-width: 980px; }
+
+.intro { font-size: 28px !important; }
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  margin: 32px 0 12px;
+}
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 28px;
+  align-items: center;
+}
+.entry:nth-child(even) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.entry:nth-child(even) .photo { order: 2; }
+
+.photo {
+  position: relative;
+  border: 4px solid var(--paper);
+  box-shadow: 6px 6px 0 var(--c), 6px 6px 0 4px #000;
+  background: #000;
+  transform: rotate(-1.5deg);
+}
+.entry:nth-child(even) .photo { transform: rotate(1.5deg); }
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.photo-slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  font-size: 12px;
+  color: #6a6a80;
+  background: repeating-conic-gradient(#15151d 0 25%, #1d1d28 0 50%) 0 0 / 16px 16px;
+}
+
+.entry-text h2 {
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+  text-shadow: 2px 2px 0 #000;
+}
+.entry-text h2::before { content: "\25B6  "; color: var(--gold); font-size: 11px; }
+
+@media (max-width: 640px) {
+  .entry,
+  .entry:nth-child(even) { grid-template-columns: 1fr; gap: 16px; }
+  .entry:nth-child(even) .photo { order: 0; }
+}
