@@ -5,7 +5,7 @@
   --tan: 0.17633;       /* tan(10deg) — keep in sync with --skew */
   --gap: 6px;           /* black gap between bars */
   --grow: 3;            /* how much wider the hovered bar gets */
-  --title-fill: 0.78;   /* share of the bar's width the title spans */
+  --title-fill: 0.70;   /* share of the bar's width the title spans */
   --pad: 22px;          /* inner padding of a bar */
 }
 
