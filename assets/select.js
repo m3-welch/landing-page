@@ -1,0 +1,90 @@
+/* Page-select interactions: hover/focus to preview, click to pick,
+   arrow keys to move the cursor, tap-once-to-preview on touch. */
+(() => {
+  const roster = document.getElementById("roster");
+  const bars = [...roster.querySelectorAll(".bar")];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastPointer = "mouse";
+  let picking = false;
+
+  function activate(bar) {
+    if (picking) return;
+    bars.forEach((b) => b.classList.toggle("is-active", b === bar));
+    roster.classList.toggle("has-active", Boolean(bar));
+  }
+
+  window.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, true);
+
+  bars.forEach((bar) => {
+    bar.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch") activate(bar);
+    });
+    bar.addEventListener("focus", () => activate(bar));
+
+    bar.addEventListener("click", (e) => {
+      // Touch: first tap previews, second tap picks.
+      if (lastPointer === "touch" && !bar.classList.contains("is-active")) {
+        e.preventDefault();
+        activate(bar);
+        return;
+      }
+      if (bar.classList.contains("locked")) {
+        deny(bar);
+        return;
+      }
+      // Let ctrl/cmd/shift-click open new tabs as normal.
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (reduceMotion) return;
+      e.preventDefault();
+      pick(bar);
+    });
+
+    bar.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && bar.classList.contains("locked")) {
+        e.preventDefault();
+        deny(bar);
+      }
+    });
+  });
+
+  roster.addEventListener("pointerleave", () => {
+    const focused = bars.includes(document.activeElement) ? document.activeElement : null;
+    activate(focused);
+  });
+  roster.addEventListener("focusout", (e) => {
+    if (!roster.contains(e.relatedTarget)) activate(null);
+  });
+
+  // Arrow keys move the selection cursor.
+  document.addEventListener("keydown", (e) => {
+    const keys = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+    if (!(e.key in keys) || picking) return;
+    e.preventDefault();
+    const current = bars.findIndex((b) => b.classList.contains("is-active"));
+    const next = current === -1
+      ? (keys[e.key] > 0 ? 0 : bars.length - 1)
+      : (current + keys[e.key] + bars.length) % bars.length;
+    bars[next].focus();
+  });
+
+  function deny(bar) {
+    bar.classList.remove("denied");
+    void bar.offsetWidth; // restart animation
+    bar.classList.add("denied");
+  }
+
+  function pick(bar) {
+    picking = true;
+    bars.forEach((b) => b.classList.toggle("is-active", b === bar));
+    bar.classList.add("chosen");
+    setTimeout(() => { window.location.href = bar.href; }, 520);
+  }
+
+  // Coming back via the browser's back button: reset the screen.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    picking = false;
+    bars.forEach((b) => b.classList.remove("chosen"));
+    activate(null);
+  });
+})();

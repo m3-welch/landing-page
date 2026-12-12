@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morgan Welch — Select a page</title>
+  <meta name="description" content="Morgan Welch (m3-welch) — choose a page.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="assets/base.css">
+  <link rel="stylesheet" href="assets/select.css">
+</head>
+<body>
+  <header class="hud">
+    <span class="hud-name">MORGAN WELCH</span>
+    <span class="hud-prompt" aria-hidden="true">&#9664; SELECT A PAGE &#9654;</span>
+    <a class="hud-gh" href="https://github.com/m3-welch" target="_blank" rel="noopener">m3-welch</a>
+  </header>
+
+  <!--
+    Each .bar is one page. To add / unlock a page:
+      - copy one of the unlocked <a class="bar"> blocks
+      - set --c (bar colour), href, label, info text and data-icon
+    Icons are defined in assets/icons.js (ICONS).
+  -->
+  <main class="roster" id="roster">
+
+    <a class="bar" href="about/" style="--c:#e43b44">
+      <span class="slot">P-01</span>
+      <span class="label"><span>ABOUT ME</span></span>
+      <span class="info">
+        <span class="info-title">ABOUT ME</span>
+        <span class="info-text">Player profile. Who I am, what I build and what I'm into.</span>
+        <span class="info-cta">&#9654; PRESS START</span>
+      </span>
+      <span class="icon" data-icon="person"></span>
+    </a>
+
+    <a class="bar" href="contact/" style="--c:#0099db">
+      <span class="slot">P-02</span>
+      <span class="label"><span>CONTACT</span></span>
+      <span class="info">
+        <span class="info-title">CONTACT</span>
+        <span class="info-text">Send a message. Ways to get in touch and find me online.</span>
+        <span class="info-cta">&#9654; PRESS START</span>
+      </span>
+      <span class="icon" data-icon="mail"></span>
+    </a>
+
+    <a class="bar" href="herdr-plugins/" style="--c:#63c74d">
+      <span class="slot">P-03</span>
+      <span class="label"><span>HERDR PLUGINS</span></span>
+      <span class="info">
+        <span class="info-title">HERDR PLUGINS</span>
+        <span class="info-text">Plugins I've built for herdr, with docs and install notes.</span>
+        <span class="info-cta">&#9654; PRESS START</span>
+      </span>
+      <span class="icon" data-icon="plug"></span>
+    </a>
+
+    <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1d1b24">
+      <span class="slot">P-04</span>
+      <span class="label"><span>COMING SOON</span></span>
+      <span class="info">
+        <span class="info-title">??????</span>
+        <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
+        <span class="info-cta">LOCKED</span>
+      </span>
+      <span class="icon" data-icon="lock"></span>
+    </div>
+
+    <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1a201f">
+      <span class="slot">P-05</span>
+      <span class="label"><span>COMING SOON</span></span>
+      <span class="info">
+        <span class="info-title">??????</span>
+        <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
+        <span class="info-cta">LOCKED</span>
+      </span>
+      <span class="icon" data-icon="lock"></span>
+    </div>
+
+    <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#221d1b">
+      <span class="slot">P-06</span>
+      <span class="label"><span>COMING SOON</span></span>
+      <span class="info">
+        <span class="info-title">??????</span>
+        <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
+        <span class="info-cta">LOCKED</span>
+      </span>
+      <span class="icon" data-icon="lock"></span>
+    </div>
+
+    <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1b1e26">
+      <span class="slot">P-07</span>
+      <span class="label"><span>COMING SOON</span></span>
+      <span class="info">
+        <span class="info-title">??????</span>
+        <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
+        <span class="info-cta">LOCKED</span>
+      </span>
+      <span class="icon" data-icon="lock"></span>
+    </div>
+
+  </main>
+
+  <script src="assets/icons.js"></script>
+  <script src="assets/select.js"></script>
+</body>
+</html>
