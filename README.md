@@ -4,7 +4,7 @@ Pixel-art "choose your fighter" landing page. Plain HTML/CSS/JS, no build step.
 
 ```
 index.html            page-select screen (one .bar per page)
-about/ contact/ herdr-plugins/   inner pages
+about/ contact/       inner pages (Herdr Plugins links out to herdr.morganwel.ch)
 assets/base.css       fonts, top HUD bar, scanlines (shared)
 assets/select.css     the skewed bars
 assets/select.js      hover / keyboard / touch / pick behaviour
@@ -19,5 +19,8 @@ Run locally: `python3 -m http.server` and open http://localhost:8000
 `<a class="bar" href="...">` like the existing ones, pick a colour (`--c`),
 and an icon (`data-icon`, add new ones to `ICONS` in `assets/icons.js`).
 
-**Tweak the look:** `--skew` / `--tan` (lean), `--gap`, `--grow` (hover width)
+Titles size themselves to ~78% of the bar width (`--title-fill`); use `<br>`
+in a label to split it over lines.
+
+**Tweak the look:** `--skew` / `--tan` (lean), `--gap`, `--grow` (hover width), `--title-fill`
 at the top of `assets/select.css`.

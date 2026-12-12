@@ -22,15 +22,15 @@
     Each .bar is one page. To add / unlock a page:
       - copy one of the unlocked <a class="bar"> blocks
       - set --c (bar colour), href, label, info text and data-icon
+      - use <br> in the label to split it over lines (titles auto-size to fit)
     Icons are defined in assets/icons.js (ICONS).
   -->
   <main class="roster" id="roster">
 
     <a class="bar" href="about/" style="--c:#e43b44">
       <span class="slot">P-01</span>
-      <span class="label"><span>ABOUT ME</span></span>
+      <span class="label"><span>ABOUT <br>ME</span></span>
       <span class="info">
-        <span class="info-title">ABOUT ME</span>
         <span class="info-text">Player profile. Who I am, what I build and what I'm into.</span>
         <span class="info-cta">&#9654; PRESS START</span>
       </span>
@@ -41,29 +41,27 @@
       <span class="slot">P-02</span>
       <span class="label"><span>CONTACT</span></span>
       <span class="info">
-        <span class="info-title">CONTACT</span>
         <span class="info-text">Send a message. Ways to get in touch and find me online.</span>
         <span class="info-cta">&#9654; PRESS START</span>
       </span>
       <span class="icon" data-icon="mail"></span>
     </a>
 
-    <a class="bar" href="herdr-plugins/" style="--c:#63c74d">
+    <a class="bar" href="https://herdr.morganwel.ch" style="--c:#63c74d">
       <span class="slot">P-03</span>
-      <span class="label"><span>HERDR PLUGINS</span></span>
+      <span class="label"><span>HERDR <br>PLUGINS</span></span>
       <span class="info">
-        <span class="info-title">HERDR PLUGINS</span>
         <span class="info-text">Plugins I've built for herdr, with docs and install notes.</span>
         <span class="info-cta">&#9654; PRESS START</span>
+        <span class="info-url">herdr.morganwel.ch</span>
       </span>
       <span class="icon" data-icon="plug"></span>
     </a>
 
     <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1d1b24">
       <span class="slot">P-04</span>
-      <span class="label"><span>COMING SOON</span></span>
+      <span class="label"><span>COMING <br>SOON</span></span>
       <span class="info">
-        <span class="info-title">??????</span>
         <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
         <span class="info-cta">LOCKED</span>
       </span>
@@ -72,9 +70,8 @@
 
     <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1a201f">
       <span class="slot">P-05</span>
-      <span class="label"><span>COMING SOON</span></span>
+      <span class="label"><span>COMING <br>SOON</span></span>
       <span class="info">
-        <span class="info-title">??????</span>
         <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
         <span class="info-cta">LOCKED</span>
       </span>
@@ -83,9 +80,8 @@
 
     <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#221d1b">
       <span class="slot">P-06</span>
-      <span class="label"><span>COMING SOON</span></span>
+      <span class="label"><span>COMING <br>SOON</span></span>
       <span class="info">
-        <span class="info-title">??????</span>
         <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
         <span class="info-cta">LOCKED</span>
       </span>
@@ -94,9 +90,8 @@
 
     <div class="bar locked" tabindex="0" aria-disabled="true" style="--c:#1b1e26">
       <span class="slot">P-07</span>
-      <span class="label"><span>COMING SOON</span></span>
+      <span class="label"><span>COMING <br>SOON</span></span>
       <span class="info">
-        <span class="info-title">??????</span>
         <span class="info-text">This page hasn't been unlocked yet. Check back later.</span>
         <span class="info-cta">LOCKED</span>
       </span>

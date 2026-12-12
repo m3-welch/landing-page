@@ -7,9 +7,51 @@
   let lastPointer = "mouse";
   let picking = false;
 
+  roster.style.setProperty("--n", bars.length);
+
+  // Tell the CSS how many lines each title has and how long the
+  // longest line is, so it can size the title to fit the bar.
+  bars.forEach((bar) => {
+    const label = bar.querySelector(".label > span");
+    const lines = label.innerHTML.split(/<br\s*\/?>/i).map((l) => l.replace(/<[^>]*>/g, "").trim());
+    bar.style.setProperty("--lines", lines.length);
+    bar.style.setProperty("--chars", Math.max(...lines.map((l) => l.length)));
+  });
+
+  // Typewriter: the real text stays for screen readers, a typed copy is shown.
+  const typers = new Map();
+  bars.forEach((bar) => {
+    const text = bar.querySelector(".info-text");
+    if (!text) return;
+    const typed = document.createElement("span");
+    typed.className = "info-typed";
+    typed.setAttribute("aria-hidden", "true");
+    text.after(typed);
+    text.classList.add("sr-only");
+    typers.set(bar, { full: text.textContent.trim(), typed, timer: null });
+  });
+
+  function type(bar, on) {
+    const t = typers.get(bar);
+    if (!t) return;
+    clearTimeout(t.timer);
+    if (!on) { t.typed.textContent = ""; return; }
+    if (reduceMotion) { t.typed.textContent = t.full; return; }
+    let i = 0;
+    const step = () => {
+      t.typed.textContent = t.full.slice(0, ++i);
+      if (i < t.full.length) t.timer = setTimeout(step, 22);
+    };
+    t.timer = setTimeout(step, 220); // wait for the bar to open up
+  }
+
   function activate(bar) {
     if (picking) return;
-    bars.forEach((b) => b.classList.toggle("is-active", b === bar));
+    bars.forEach((b) => {
+      const on = b === bar;
+      if (on !== b.classList.contains("is-active")) type(b, on);
+      b.classList.toggle("is-active", on);
+    });
     roster.classList.toggle("has-active", Boolean(bar));
   }
 

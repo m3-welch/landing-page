@@ -4,8 +4,9 @@
   --skew: 10deg;        /* lean of the bars */
   --tan: 0.17633;       /* tan(10deg) — keep in sync with --skew */
   --gap: 6px;           /* black gap between bars */
-  --grow: 2.8;          /* how much wider the hovered bar gets */
-  --label-size: clamp(14px, 2vw, 28px);
+  --grow: 3;            /* how much wider the hovered bar gets */
+  --title-fill: 0.78;   /* share of the bar's width the title spans */
+  --pad: 22px;          /* inner padding of a bar */
 }
 
 html, body { overflow: hidden; }
@@ -16,6 +17,9 @@ html, body { overflow: hidden; }
   --h: calc(100vh - var(--hud-h));
   --o: calc(var(--h) * var(--tan) / 2);   /* horizontal shift of the bars' top/bottom */
   --overhang: calc(var(--o) + var(--gap));
+  /* width of a bar when nothing is hovered (--n = number of bars, set by select.js) */
+  --n: 7;
+  --rest: calc((100vw + 2 * var(--overhang) - (var(--n) - 1) * var(--gap) - 3 * var(--o)) / var(--n));
   position: fixed;
   top: var(--hud-h);
   bottom: 0;
@@ -31,6 +35,22 @@ html, body { overflow: hidden; }
 
 /* ---------- A bar ---------- */
 .bar {
+  /* Title sizing. --lines / --chars are set per bar by select.js
+     (number of lines in the title, and the longest line's length).
+     The font fills --title-fill of the bar's width, unless the
+     title would then be too long for the bar's height. */
+  --lines: 1;
+  --chars: 10;
+  --bw: 100cqw;                                   /* usable bar width */
+  --fs: min(
+    calc(var(--bw) * var(--title-fill) / (var(--lines) * 1.05)),       /* live width */
+    calc(var(--rest) * var(--title-fill) / (var(--lines) * 1.05)),     /* resting width: don't grow on hover */
+    calc(62cqh / var(--chars))                                         /* fit the height */
+  );
+  --title-x: var(--pad);                          /* title's left edge */
+  --info-x: calc(var(--title-x) + var(--lines) * 1.05 * var(--fs) + 26px);
+
+  container-type: size;
   position: relative;
   flex: 1 1 0;
   min-width: 0;
@@ -80,31 +100,30 @@ html, body { overflow: hidden; }
 
 @keyframes frame { 50% { box-shadow: inset 0 0 0 6px var(--gold), inset 0 0 0 10px #000; } }
 
-/* ---------- Bar contents ----------
-   Everything inside is counter-skewed so text and icons stay upright. */
-
-/* page name: top-left, rotated 90deg to the left (reads bottom-to-top) */
+/* ---------- Title ----------
+   Reads bottom-to-top and leans with the bar: the bar's skew is undone
+   and the text is turned 80deg (not 90), so the tops of the letters
+   run parallel to the bar's edge. */
 .label {
   position: absolute;
-  top: 22px;
-  left: 22px;
+  top: var(--pad);
+  left: var(--title-x);
   transform-origin: 0 0;
-  transform: skewX(var(--skew));
+  transform: skewX(var(--skew)) rotate(var(--skew));
   pointer-events: none;
 }
 .label > span {
   display: block;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: var(--label-size);
-  line-height: 1.15;
+  font-size: var(--fs);
+  line-height: 1.05;
   white-space: nowrap;
-  letter-spacing: 0.04em;
   color: var(--paper);
   text-shadow:
-    3px 0 0 #000, -3px 0 0 #000, 0 3px 0 #000, 0 -3px 0 #000,
-    3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000,
-    6px 6px 0 rgba(0, 0, 0, 0.45);
+    0.05em 0 0 #000, -0.05em 0 0 #000, 0 0.05em 0 #000, 0 -0.05em 0 #000,
+    0.05em 0.05em 0 #000, -0.05em 0.05em 0 #000, 0.05em -0.05em 0 #000, -0.05em -0.05em 0 #000,
+    0.1em 0.1em 0 rgba(0, 0, 0, 0.4);
 }
 
 /* slot number, top-right */
@@ -145,69 +164,107 @@ html, body { overflow: hidden; }
 .px-f { fill: #fff; }
 .px-s { fill: color-mix(in srgb, var(--c) 55%, #fff); }
 
-/* revealed info panel */
+/* ---------- Info: typed straight onto the bar ----------
+   Sits in the space the bar gains when it expands, beside the title.
+   It keeps the bar's slant, like the rest of the bar's surface. */
 .info {
   position: absolute;
-  top: 50%;
-  left: calc(var(--label-size) + 52px);
-  right: 26px;
+  top: 56px;
+  left: var(--info-x);
+  right: var(--pad);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 16px 14px;
-  background: rgba(0, 0, 0, 0.82);
-  border: 4px solid var(--paper);
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
-  transform: translateY(-50%) skewX(var(--skew));
+  align-items: flex-start;
+  gap: 14px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.15s steps(3), visibility 0s linear 0.15s;
 }
 .bar.is-active .info {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.2s steps(4) 0.18s, visibility 0s linear 0.18s;
+  transition: visibility 0s linear 0.2s, opacity 0s linear 0.2s;
 }
 
-.info-title {
-  font-size: 12px;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--c) 45%, #fff);
-}
-.info-text {
+.info-text,
+.info-typed {
   font-family: var(--font-body);
-  font-size: 22px;
-  line-height: 1.05;
+  font-size: clamp(22px, 2.1vw, 32px);
+  line-height: 1;
   color: var(--paper);
+  text-shadow:
+    2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
+    2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
 }
+/* blinking block cursor at the end of the typed text */
+.info-typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.8em;
+  margin-left: 4px;
+  vertical-align: -0.05em;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 #000;
+  animation: blink 0.6s steps(1) infinite;
+}
+
 .info-cta {
-  font-size: 10px;
+  padding-top: 12px;
+  border-top: 4px dashed rgba(0, 0, 0, 0.55);
+  font-size: 11px;
   color: var(--gold);
-  animation: blink 0.9s steps(1) infinite;
+  text-shadow: 2px 2px 0 #000;
+  animation: blink-text 0.9s steps(1) infinite;
+}
+@keyframes blink-text { 50% { color: transparent; text-shadow: none; } }
+.info-url {
+  margin-top: -6px;
+  font-size: 9px;
+  color: var(--paper);
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Edge bars ----------
    The first and last bars are partly off-screen (that's how the skew
    fills the corners), so give them extra width and nudge their contents
    back into the visible part. */
-.bar:first-child,
-.bar:last-child { flex-basis: var(--o); }
+.bar:first-child {
+  flex-basis: var(--o);
+  --bw: calc(100cqw - var(--o));
+}
+/* the last bar loses most at its top right, where the title is */
+.bar:last-child {
+  flex-basis: calc(2 * var(--o));
+  --bw: calc(100cqw - 2 * var(--o) - var(--gap));
+}
+/* the first bar's left edge runs off-screen as it goes down, so start the
+   title far enough right that its bottom end stays on screen */
+.bar:first-child {
+  --title-x: calc(var(--pad) + var(--gap) + (var(--pad) + var(--chars) * var(--fs)) * var(--tan));
+}
 .bar:first-child .icon { left: calc(50% + var(--o) + var(--gap) / 2); }
-.bar:first-child .info { left: calc(var(--label-size) + 52px + var(--overhang)); }
-.bar:last-child .info  { right: calc(26px + var(--overhang)); }
+.bar:last-child .info  { right: calc(var(--pad) + 2 * var(--o) + var(--gap)); }
 .bar:last-child .slot  { right: calc(18px + 2 * var(--o) + var(--gap)); }
 
 /* ---------- Locked bars ---------- */
-.bar.locked { cursor: not-allowed; --grow: 1.9; }
+.bar.locked { cursor: not-allowed; --grow: 2.3; }
 .bar.locked .label > span { color: #8a8a96; }
 .bar.locked .slot { color: rgba(255, 255, 255, 0.3); }
 .bar.locked .px-f { fill: #6c6c78; }
 .bar.locked .px-s { fill: #44444e; }
-.bar.locked .info { border-color: #6c6c78; }
-.bar.locked .info-title { color: #8a8a96; }
-.bar.locked .info-text { color: #b5b5bf; }
-.bar.locked .info-cta { color: #e43b44; animation: none; }
+.bar.locked .info-typed { color: #b5b5bf; }
+.bar.locked .info-typed::after { background: #b5b5bf; }
+.bar.locked .info-cta { color: #e43b44; animation: none; border-color: rgba(255, 255, 255, 0.15); }
 .bar.locked.is-active::after { animation: none; box-shadow: inset 0 0 0 6px #6c6c78, inset 0 0 0 10px #000; }
 
 .bar.denied { animation: shake 0.3s steps(6); }
@@ -225,14 +282,19 @@ html, body { overflow: hidden; }
 
 /* ---------- Narrow / portrait screens: stack bars as rows ---------- */
 @media (max-width: 700px), (orientation: portrait) and (max-width: 1000px) {
-  :root { --grow: 2.6; --label-size: 16px; }
+  :root { --grow: 2.6; }
 
   .roster {
     left: 0;
     right: 0;
     flex-direction: column;
   }
-  .bar {
+  .bar,
+  .bar:first-child,
+  .bar:last-child {
+    --fs: 20px;
+    --title-x: 18px;
+    flex-basis: 0;
     transform: none;
     box-shadow:
       inset 0 6px 0 rgba(255, 255, 255, 0.22),
@@ -242,13 +304,10 @@ html, body { overflow: hidden; }
     -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 60%);
             mask-image: linear-gradient(to left, #000 0%, transparent 60%);
   }
-  .label { top: 16px; left: 18px; transform: none; }
+  .label { top: 16px; transform: none; }
   .label > span { writing-mode: horizontal-tb; transform: none; }
+  .label br { display: none; }
   .slot { display: none; }
-  .bar:first-child,
-  .bar:last-child { flex-basis: 0; }
-  .bar:first-child .info,
-  .bar:last-child .info { left: 18px; right: calc(clamp(40px, 8vh, 72px) + 36px); }
   .bar:first-child .icon,
   .icon {
     top: 50%;
@@ -262,15 +321,14 @@ html, body { overflow: hidden; }
     0%, 100% { transform: translateY(-50%); }
     50%      { transform: translateY(calc(-50% - 4px)); }
   }
-  .info {
-    top: auto;
-    bottom: 14px;
+  .bar .info,
+  .bar:last-child .info {
+    top: 52px;
     left: 18px;
     right: calc(clamp(40px, 8vh, 72px) + 36px);
-    transform: none;
-    padding: 10px 12px;
     gap: 8px;
   }
-  .info-title { display: none; }
-  .info-text { font-size: 19px; }
+  .info-text,
+  .info-typed { font-size: 20px; }
+  .info-cta { padding-top: 8px; font-size: 10px; }
 }
