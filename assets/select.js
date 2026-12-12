@@ -10,13 +10,21 @@
   roster.style.setProperty("--n", bars.length);
 
   // Tell the CSS how many lines each title has and how long the
-  // longest line is, so it can size the title to fit the bar.
+  // longest line is, so it can place the title.
+  let maxLines = 1;
+  let maxChars = 1;
   bars.forEach((bar) => {
     const label = bar.querySelector(".label > span");
     const lines = label.innerHTML.split(/<br\s*\/?>/i).map((l) => l.replace(/<[^>]*>/g, "").trim());
+    const chars = Math.max(...lines.map((l) => l.length));
     bar.style.setProperty("--lines", lines.length);
-    bar.style.setProperty("--chars", Math.max(...lines.map((l) => l.length)));
+    bar.style.setProperty("--chars", chars);
+    maxLines = Math.max(maxLines, lines.length);
+    maxChars = Math.max(maxChars, chars);
   });
+  // ...and the biggest title, so every title gets the same font size.
+  roster.style.setProperty("--max-lines", maxLines);
+  roster.style.setProperty("--max-chars", maxChars);
 
   // Typewriter: the real text stays for screen readers, a typed copy is shown.
   const typers = new Map();

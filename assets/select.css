@@ -5,7 +5,7 @@
   --tan: 0.17633;       /* tan(10deg) — keep in sync with --skew */
   --gap: 6px;           /* black gap between bars */
   --grow: 3;            /* how much wider the hovered bar gets */
-  --title-fill: 0.70;   /* share of the bar's width the title spans */
+  --title-fill: 0.65;   /* share of the bar's width the biggest title spans */
   --pad: 22px;          /* inner padding of a bar */
 }
 
@@ -19,6 +19,8 @@ html, body { overflow: hidden; }
   --overhang: calc(var(--o) + var(--gap));
   /* width of a bar when nothing is hovered (--n = number of bars, set by select.js) */
   --n: 7;
+  --max-lines: 2;
+  --max-chars: 7;
   --rest: calc((100vw + 2 * var(--overhang) - (var(--n) - 1) * var(--gap) - 3 * var(--o)) / var(--n));
   position: fixed;
   top: var(--hud-h);
@@ -35,17 +37,18 @@ html, body { overflow: hidden; }
 
 /* ---------- A bar ---------- */
 .bar {
-  /* Title sizing. --lines / --chars are set per bar by select.js
-     (number of lines in the title, and the longest line's length).
-     The font fills --title-fill of the bar's width, unless the
-     title would then be too long for the bar's height. */
+  /* Title sizing. Every title uses the same font size, picked so the
+     biggest title (most lines / longest line, --max-lines / --max-chars,
+     set on the roster by select.js) spans --title-fill of the bar's
+     width without running too far down the bar.
+     --lines / --chars are this bar's own title, used for placement. */
   --lines: 1;
   --chars: 10;
   --bw: 100cqw;                                   /* usable bar width */
   --fs: min(
-    calc(var(--bw) * var(--title-fill) / (var(--lines) * 1.05)),       /* live width */
-    calc(var(--rest) * var(--title-fill) / (var(--lines) * 1.05)),     /* resting width: don't grow on hover */
-    calc(62cqh / var(--chars))                                         /* fit the height */
+    calc(var(--bw) * var(--title-fill) / (var(--max-lines) * 1.05)),   /* live width */
+    calc(var(--rest) * var(--title-fill) / (var(--max-lines) * 1.05)), /* resting width: don't grow on hover */
+    calc(62cqh / var(--max-chars))                                     /* fit the height */
   );
   --title-x: var(--pad);                          /* title's left edge */
   --info-x: calc(var(--title-x) + var(--lines) * 1.05 * var(--fs) + 26px);

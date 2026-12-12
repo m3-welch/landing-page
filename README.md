@@ -19,7 +19,7 @@ Run locally: `python3 -m http.server` and open http://localhost:8000
 `<a class="bar" href="...">` like the existing ones, pick a colour (`--c`),
 and an icon (`data-icon`, add new ones to `ICONS` in `assets/icons.js`).
 
-Titles size themselves to ~70% of the bar width (`--title-fill`); use `<br>`
+All titles share one font size, set so the biggest spans ~65% of the bar width (`--title-fill`); use `<br>`
 in a label to split it over lines.
 
 **Tweak the look:** `--skew` / `--tan` (lean), `--gap`, `--grow` (hover width), `--title-fill`
