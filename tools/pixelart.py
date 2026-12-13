@@ -36,6 +36,7 @@ PAL = {
     "P": "#b55088",  # purple
     "p": "#f6757a",  # pink
     "T": "#8b5a3c",  # brown
+    "x": "#5e1a22",  # oxblood (grip shadow)
     "t": "#5c3a26",  # brown dark
 }
 
@@ -293,69 +294,92 @@ def ai_dev():
     return cv
 
 
-def _sword(cv, pommel, direction, length):
-    """Longsword from its pommel, pointing along `direction`."""
+def _feder(cv, pommel, direction, length=90):
+    """A feder (HEMA training longsword), modelled on Morgan's: flared steel
+    pommel, oxblood leather grip with risers, a long guard curving toward
+    the blade with flared ends, a wide schilt narrowing to a long flat
+    blade, and a flared, rounded blunt tip.
+
+    Drawn by sampling each pixel in the sword's own frame:
+    d = distance along the sword from the pommel end, s = sideways offset.
+    """
     px, py = pommel
     ux, uy = direction
     n = math.hypot(ux, uy)
     ux, uy = ux / n, uy / n
-    vx, vy = -uy, ux  # perpendicular
+    vx, vy = -uy, ux
 
-    def at(d, s=0.0):
-        return round(px + ux * d + vx * s), round(py + uy * d + vy * s)
+    GRIP0, GRIP1, GUARD, BLADE = 5, 23, 24.5, 27
 
-    # blade (outline first, then steel with a highlight along one edge)
-    cv.line(*at(14), *at(length), "K", 4)
-    cv.line(*at(14, 0.5), *at(length - 1, 0.5), "L", 2)
-    cv.line(*at(15, 1.2), *at(length - 3, 1.2), "W", 1)
-    # cross-guard
-    cv.line(*at(12, -7), *at(12, 7), "K", 3)
-    cv.line(*at(12.4, -6), *at(12.4, 6), "O", 2)
-    # grip and pommel
-    cv.line(*at(2), *at(11), "K", 3)
-    cv.line(*at(2.5), *at(10.5), "t", 2)
-    for d in (4, 7, 10):
-        cv.dot(*at(d), "T")
-    gx, gy = at(0)
-    cv.disc(gx, gy, 2.5, "K")
-    cv.disc(gx, gy, 1.5, "O")
+    def blade_hw(d):
+        if d < 30:                      # schilt: wider shoulder by the guard
+            return 2.3
+        if d < 40:                      # quick taper...
+            return 2.3 - (d - 30) / 10 * 1.0
+        if d < length - 5:              # ...into the long flat blade
+            return 1.3
+        return 1.3 + (d - (length - 5)) / 5 * 1.0   # flared tip
+
+    def part(x, y):
+        d = (x - px) * ux + (y - py) * uy
+        s = (x - px) * vx + (y - py) * vy
+        # cross-guard: curves toward the blade, ends flare out
+        if abs(s) <= 12:
+            centre = GUARD + 0.012 * s * s
+            half = 1.0 + (0.5 if abs(s) > 10 else 0)
+            if abs(d - centre) <= half:
+                return "W" if d < centre - 0.3 else ("L" if d < centre + 0.4 else "G")
+        if 0 <= d < GRIP0:              # cone pommel, widest at the end
+            hw = 3.4 - d / GRIP0 * 2.0
+            if abs(s) <= hw:
+                return "W" if s < -hw / 3 else ("L" if s < hw / 3 else "G")
+        elif GRIP0 <= d < GRIP1:        # leather grip with risers
+            hw = 1.5 if d < 12 else 2.0
+            if d < 6.5 or 11.5 <= d < 13 or d >= GRIP1 - 1.5:
+                hw += 0.4
+                if abs(s) <= hw:
+                    return "x"
+            if abs(s) <= hw:
+                return "R" if s < -0.9 else ("r" if s < 0.7 else "x")
+        elif BLADE - 1 <= d <= length:   # blade
+            hw = blade_hw(d)
+            if abs(s) <= hw:
+                if d > length - 1 and abs(s) > hw - 1:   # round the tip
+                    return None
+                return "W" if s < -hw / 2.5 else ("L" if s < hw / 2.5 else "G")
+        return None
+
+    pixels = {}
+    for y in range(H):
+        for x in range(W):
+            c = part(x + 0.5, y + 0.5)
+            if c:
+                pixels[(x, y)] = c
+    # outline, then fill, so a second sword drawn later sits cleanly on top
+    for (x, y) in pixels:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in pixels:
+                cv.dot(x + dx, y + dy, "K")
+    for (x, y), c in pixels.items():
+        cv.dot(x, y, c)
 
 
 def hema():
     cv = Canvas()
     cv.bands(["D", "r", "R", "O"], 0, 72)
-    # spotlight behind the mask
+    # dithered spotlight behind the swords
     for r, c in ((30, "r"), (22, "R"), (14, "O")):
         for y in range(H):
             for x in range(W):
-                if (x - 48) ** 2 + (y - 36) ** 2 <= r * r and (x + y) % 2 == 0:
+                if (x - 48) ** 2 + (y - 34) ** 2 <= r * r and (x + y) % 2 == 0:
                     cv.px[y][x] = c
     cv.rect(0, 64, W, 8, "t")
     cv.rect(0, 64, W, 1, "T")
 
-    _sword(cv, (12, 64), (1, -0.85), 82)
-    _sword(cv, (84, 64), (-1, -0.85), 82)
-
-    # fencing mask: mesh face, padded bib
-    for y in range(20, 54):
-        for x in range(32, 65):
-            if ((x - 48) / 15.5) ** 2 + ((y - 36) / 17.5) ** 2 <= 1:
-                cv.px[y][x] = "g" if (x % 2 and y % 2) else "K"
-    for y in range(20, 54):
-        for x in range(32, 65):
-            if ((x - 48) / 15.5) ** 2 + ((y - 36) / 17.5) ** 2 <= 1 and x < 41 and y < 34 and (x + y) % 3 == 0:
-                cv.px[y][x] = "G"  # sheen
-    cv.poly([(35, 47), (61, 47), (63, 60), (33, 60)], "W")
-    cv.rect(34, 59, 30, 2, "L")
-    for x in range(36, 61, 4):
-        cv.rect(x, 50, 1, 9, "L")
-    cv.outline({"W", "L", "g"}, "K")
-    # trim around the mesh
-    for y in range(18, 56):
-        for x in range(30, 67):
-            d = ((x - 48) / 16.5) ** 2 + ((y - 36) / 18.5) ** 2
-            if 0.88 <= d <= 1.0 and y < 48:
-                cv.px[y][x] = "L"
+    # two feders crossed, points up
+    _feder(cv, (15, 69), (1, -1))
+    _feder(cv, (81, 69), (-1, -1))
+    sparkle(cv, 48, 34, "W")
     return cv
 
 
