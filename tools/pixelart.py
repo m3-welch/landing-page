@@ -312,13 +312,11 @@ def _feder(cv, pommel, direction, length=90):
     GRIP0, GRIP1, GUARD, BLADE = 5, 23, 24.5, 27
 
     def blade_hw(d):
-        if d < 30:                      # schilt: wider shoulder by the guard
-            return 2.3
-        if d < 40:                      # quick taper...
-            return 2.3 - (d - 30) / 10 * 1.0
-        if d < length - 5:              # ...into the long flat blade
-            return 1.3
-        return 1.3 + (d - (length - 5)) / 5 * 1.0   # flared tip
+        if d < 29:                      # schilt: short wider shoulder by the guard
+            return 2.5
+        if d < length - 5:              # steady taper along the whole blade
+            return 2.2 - (d - 29) / (length - 5 - 29) * 1.3
+        return 0.9 + (d - (length - 5)) / 5 * 1.0   # flared tip
 
     def part(x, y):
         d = (x - px) * ux + (y - py) * uy
