@@ -13,6 +13,9 @@ assets/page.css       inner page layout
 tools/pixelart.py     draws the About page illustrations (about/img/*.png)
 ```
 
+**Deploy:** pushes to `main` publish the site to GitHub Pages via
+`.github/workflows/pages.yml` (Settings → Pages → Source must be "GitHub Actions").
+
 Run locally: `python3 -m http.server` and open http://localhost:8000
 (folder links like `about/` need a server, not `file://`).
 
