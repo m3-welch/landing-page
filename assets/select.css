@@ -1,0 +1,337 @@
+/* "Choose your fighter" page-select screen. */
+
+:root {
+  --skew: 10deg;        /* lean of the bars */
+  --tan: 0.17633;       /* tan(10deg) — keep in sync with --skew */
+  --gap: 6px;           /* black gap between bars */
+  --grow: 3;            /* how much wider the hovered bar gets */
+  --title-fill: 0.65;   /* share of the bar's width the biggest title spans */
+  --pad: 22px;          /* inner padding of a bar */
+}
+
+html, body { overflow: hidden; }
+
+/* The roster is widened past the viewport on both sides so the
+   skewed bars still cover every pixel of the screen. */
+.roster {
+  --h: calc(100vh - var(--hud-h));
+  --o: calc(var(--h) * var(--tan) / 2);   /* horizontal shift of the bars' top/bottom */
+  --overhang: calc(var(--o) + var(--gap));
+  /* width of a bar when nothing is hovered (--n = number of bars, set by select.js) */
+  --n: 7;
+  --max-lines: 2;
+  --max-chars: 7;
+  --rest: calc((100vw + 2 * var(--overhang) - (var(--n) - 1) * var(--gap) - 3 * var(--o)) / var(--n));
+  position: fixed;
+  top: var(--hud-h);
+  bottom: 0;
+  left: calc(var(--overhang) * -1);
+  right: calc(var(--overhang) * -1);
+  display: flex;
+  gap: var(--gap);
+  background: #000;
+}
+@supports (height: 100dvh) {
+  .roster { --h: calc(100dvh - var(--hud-h)); }
+}
+
+/* ---------- A bar ---------- */
+.bar {
+  /* Title sizing. Every title uses the same font size, picked so the
+     biggest title (most lines / longest line, --max-lines / --max-chars,
+     set on the roster by select.js) spans --title-fill of the bar's
+     width without running too far down the bar.
+     --lines / --chars are this bar's own title, used for placement. */
+  --lines: 1;
+  --chars: 10;
+  --bw: 100cqw;                                   /* usable bar width */
+  --fs: min(
+    calc(var(--bw) * var(--title-fill) / (var(--max-lines) * 1.05)),   /* live width */
+    calc(var(--rest) * var(--title-fill) / (var(--max-lines) * 1.05)), /* resting width: don't grow on hover */
+    calc(62cqh / var(--max-chars))                                     /* fit the height */
+  );
+  --title-x: var(--pad);                          /* title's left edge */
+  --info-x: calc(var(--title-x) + var(--lines) * 1.05 * var(--fs) + 26px);
+
+  container-type: size;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  transform: skewX(calc(var(--skew) * -1));
+  background-color: var(--c);
+  color: var(--paper);
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  /* pixel bevel: light left edge, dark right edge */
+  box-shadow:
+    inset 8px 0 0 rgba(255, 255, 255, 0.22),
+    inset -8px 0 0 rgba(0, 0, 0, 0.28);
+  transition:
+    flex-grow 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    filter 0.2s steps(3);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* dithered shading that fades up from the bottom */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgba(0, 0, 0, 0.22) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 55%);
+          mask-image: linear-gradient(to top, #000 0%, transparent 55%);
+}
+
+/* flashing selection frame */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 10px #000;
+  opacity: 0;
+}
+
+/* ---------- Active (hovered / focused) bar ---------- */
+.bar.is-active { flex-grow: var(--grow); }
+.bar.is-active::after { opacity: 1; animation: frame 0.5s steps(1) infinite; }
+
+.roster.has-active .bar:not(.is-active) { filter: brightness(0.55) saturate(0.6); }
+
+@keyframes frame { 50% { box-shadow: inset 0 0 0 6px var(--gold), inset 0 0 0 10px #000; } }
+
+/* ---------- Title ----------
+   Reads bottom-to-top and leans with the bar: the bar's skew is undone
+   and the text is turned 80deg (not 90), so the tops of the letters
+   run parallel to the bar's edge. */
+.label {
+  position: absolute;
+  top: var(--pad);
+  left: var(--title-x);
+  transform-origin: 0 0;
+  transform: skewX(var(--skew)) rotate(var(--skew));
+  pointer-events: none;
+}
+.label > span {
+  display: block;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: var(--fs);
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--paper);
+  text-shadow:
+    0.05em 0 0 #000, -0.05em 0 0 #000, 0 0.05em 0 #000, 0 -0.05em 0 #000,
+    0.05em 0.05em 0 #000, -0.05em 0.05em 0 #000, 0.05em -0.05em 0 #000, -0.05em -0.05em 0 #000,
+    0.1em 0.1em 0 rgba(0, 0, 0, 0.4);
+}
+
+/* slot number, top-right */
+.slot {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  transform: skewX(var(--skew));
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.roster.has-active .bar:not(.is-active) .slot { opacity: 0; }
+
+/* icon: bottom centre */
+.icon {
+  position: absolute;
+  bottom: clamp(18px, 4vh, 40px);
+  left: 50%;
+  width: clamp(56px, 11vh, 112px);
+  aspect-ratio: 1;
+  transform: translateX(-50%) skewX(var(--skew));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.45));
+}
+.icon svg { display: block; width: 100%; height: 100%; }
+.bar.is-active .icon { animation: bob 0.6s steps(2) infinite; }
+
+@keyframes bob {
+  0%, 100% { transform: translateX(-50%) skewX(var(--skew)) translateY(0); }
+  50%      { transform: translateX(-50%) skewX(var(--skew)) translateY(-6px); }
+}
+
+/* pixel-art palette classes used by the generated SVG icons */
+.px-o { fill: #0b0b10; }
+.px-f { fill: #fff; }
+.px-s { fill: color-mix(in srgb, var(--c) 55%, #fff); }
+
+/* ---------- Info: typed straight onto the bar ----------
+   Sits in the space the bar gains when it expands, beside the title.
+   It keeps the bar's slant, like the rest of the bar's surface. */
+.info {
+  position: absolute;
+  top: 56px;
+  left: var(--info-x);
+  right: var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.bar.is-active .info {
+  opacity: 1;
+  visibility: visible;
+  transition: visibility 0s linear 0.2s, opacity 0s linear 0.2s;
+}
+
+.info-text,
+.info-typed {
+  font-family: var(--font-body);
+  font-size: clamp(22px, 2.1vw, 32px);
+  line-height: 1;
+  color: var(--paper);
+  text-shadow:
+    2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
+    2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
+}
+/* blinking block cursor at the end of the typed text */
+.info-typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.8em;
+  margin-left: 4px;
+  vertical-align: -0.05em;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 #000;
+  animation: blink 0.6s steps(1) infinite;
+}
+
+.info-cta {
+  padding-top: 12px;
+  border-top: 4px dashed rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 #000;
+  animation: blink-text 0.9s steps(1) infinite;
+}
+@keyframes blink-text { 50% { color: transparent; text-shadow: none; } }
+.info-url {
+  margin-top: -6px;
+  font-size: 9px;
+  color: var(--paper);
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Edge bars ----------
+   The first and last bars are partly off-screen (that's how the skew
+   fills the corners), so give them extra width and nudge their contents
+   back into the visible part. */
+.bar:first-child {
+  flex-basis: var(--o);
+  --bw: calc(100cqw - var(--o));
+}
+/* the last bar loses most at its top right, where the title is */
+.bar:last-child {
+  flex-basis: calc(2 * var(--o));
+  --bw: calc(100cqw - 2 * var(--o) - var(--gap));
+}
+/* the first bar's left edge runs off-screen as it goes down, so start the
+   title far enough right that its bottom end stays on screen */
+.bar:first-child {
+  --title-x: calc(var(--pad) + var(--gap) + (var(--pad) + var(--chars) * var(--fs)) * var(--tan));
+}
+.bar:first-child .icon { left: calc(50% + var(--o) + var(--gap) / 2); }
+.bar:last-child .info  { right: calc(var(--pad) + 2 * var(--o) + var(--gap)); }
+.bar:last-child .slot  { right: calc(18px + 2 * var(--o) + var(--gap)); }
+
+/* ---------- Locked bars ---------- */
+.bar.locked { cursor: not-allowed; --grow: 2.3; }
+.bar.locked .label > span { color: #8a8a96; }
+.bar.locked .slot { color: rgba(255, 255, 255, 0.3); }
+.bar.locked .px-f { fill: #6c6c78; }
+.bar.locked .px-s { fill: #44444e; }
+.bar.locked .info-typed { color: #b5b5bf; }
+.bar.locked .info-typed::after { background: #b5b5bf; }
+.bar.locked .info-cta { color: #e43b44; animation: none; border-color: rgba(255, 255, 255, 0.15); }
+.bar.locked.is-active::after { animation: none; box-shadow: inset 0 0 0 6px #6c6c78, inset 0 0 0 10px #000; }
+
+.bar.denied { animation: shake 0.3s steps(6); }
+@keyframes shake {
+  0%, 100% { translate: 0; }
+  25% { translate: -6px; }
+  75% { translate: 6px; }
+}
+
+/* ---------- Picked: the bar takes over the screen ---------- */
+.bar.chosen { flex-grow: 40; transition: flex-grow 0.5s cubic-bezier(0.6, 0, 0.9, 0.5); }
+.bar.chosen .info,
+.bar.chosen .slot { opacity: 0; transition: opacity 0.1s; }
+.bar.chosen::after { animation: frame 0.1s steps(1) infinite; }
+
+/* ---------- Narrow / portrait screens: stack bars as rows ---------- */
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1000px) {
+  :root { --grow: 2.6; }
+
+  .roster {
+    left: 0;
+    right: 0;
+    flex-direction: column;
+  }
+  .bar,
+  .bar:first-child,
+  .bar:last-child {
+    --fs: 20px;
+    --title-x: 18px;
+    flex-basis: 0;
+    transform: none;
+    box-shadow:
+      inset 0 6px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -6px 0 rgba(0, 0, 0, 0.28);
+  }
+  .bar::before {
+    -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 60%);
+            mask-image: linear-gradient(to left, #000 0%, transparent 60%);
+  }
+  .label { top: 16px; transform: none; }
+  .label > span { writing-mode: horizontal-tb; transform: none; }
+  .label br { display: none; }
+  .slot { display: none; }
+  .bar:first-child .icon,
+  .icon {
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    right: 18px;
+    width: clamp(40px, 8vh, 72px);
+    transform: translateY(-50%);
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(-50%); }
+    50%      { transform: translateY(calc(-50% - 4px)); }
+  }
+  .bar .info,
+  .bar:last-child .info {
+    top: 52px;
+    left: 18px;
+    right: calc(clamp(40px, 8vh, 72px) + 36px);
+    gap: 8px;
+  }
+  .info-text,
+  .info-typed { font-size: 20px; }
+  .info-cta { padding-top: 8px; font-size: 10px; }
+}
