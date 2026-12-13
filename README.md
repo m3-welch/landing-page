@@ -10,6 +10,7 @@ assets/select.css     the skewed bars
 assets/select.js      hover / keyboard / touch / pick behaviour
 assets/icons.js       16x16 pixel icons, drawn as SVG from text grids
 assets/page.css       inner page layout
+tools/pixelart.py     draws the About page illustrations (about/img/*.png)
 ```
 
 Run locally: `python3 -m http.server` and open http://localhost:8000

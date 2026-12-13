@@ -117,9 +117,11 @@ h1 {
 .photo img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+.photo img[src$=".png"] { image-rendering: pixelated; }
 .photo-slot {
   display: grid;
   place-items: center;
@@ -144,25 +146,3 @@ h1 {
   .entry:nth-child(even) .photo { order: 0; }
 }
 
-/* ---------- About: character stats ---------- */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
-  margin: 6px 0 8px;
-}
-.stats > div {
-  padding: 10px 12px;
-  border: 3px solid color-mix(in srgb, var(--c) 60%, #000);
-  background: rgba(255, 255, 255, 0.03);
-}
-.stats dt {
-  margin-bottom: 6px;
-  font-size: 9px;
-  color: var(--gold);
-}
-.stats dd {
-  font-family: var(--font-body);
-  font-size: 22px;
-  line-height: 1;
-}
