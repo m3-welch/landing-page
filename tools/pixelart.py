@@ -433,7 +433,7 @@ def comics_books():
         pts.append((76 + r * math.cos(a) * 1.15, 18 + r * math.sin(a) * 0.8))
     cv.poly(pts, "Y")
     cv.outline({"Y"}, "o")
-    cv.text("POW!", 64, 16, "R")
+    cv.text("POW!", 69, 16, "R")  # 15px wide, centred on the burst at (76, 18)
     return cv
 
 
