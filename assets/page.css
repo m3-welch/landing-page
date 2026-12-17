@@ -85,7 +85,7 @@ h1 {
 }
 @media (max-width: 520px) {
   .big-link { flex-wrap: wrap; row-gap: 8px; }
-  .big-link-handle { order: 3; flex-basis: 100%; }
+  .big-link-handle { order: 3; flex-basis: 100%; white-space: nowrap; font-size: clamp(18px, 6.4vw, 28px); }
 }
 .big-link:hover .big-link-arrow,
 .big-link:focus-visible .big-link-arrow { animation: blink 0.6s steps(1) infinite; }
