@@ -59,15 +59,22 @@ html, body { overflow: hidden; }
   min-width: 0;
   overflow: hidden;
   transform: skewX(calc(var(--skew) * -1));
+  /* surface: soft sheen at the top, deepening toward the bottom, and a
+     faint diagonal grain so the colour isn't one flat fill */
+  --surface:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09), transparent 28%),
+    linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.38)),
+    repeating-linear-gradient(-35deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 7px);
   background-color: var(--c);
+  background-image: var(--surface);
   color: var(--paper);
   text-decoration: none;
   outline: none;
   cursor: pointer;
   /* pixel bevel: light left edge, dark right edge */
   box-shadow:
-    inset 8px 0 0 rgba(255, 255, 255, 0.22),
-    inset -8px 0 0 rgba(0, 0, 0, 0.28);
+    inset 8px 0 0 rgba(255, 255, 255, 0.13),
+    inset -8px 0 0 rgba(0, 0, 0, 0.3);
   transition:
     flex-grow 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15),
     filter 0.2s steps(3);
@@ -126,7 +133,7 @@ html, body { overflow: hidden; }
   text-shadow:
     0.05em 0 0 #000, -0.05em 0 0 #000, 0 0.05em 0 #000, 0 -0.05em 0 #000,
     0.05em 0.05em 0 #000, -0.05em 0.05em 0 #000, 0.05em -0.05em 0 #000, -0.05em -0.05em 0 #000,
-    0.1em 0.1em 0 rgba(0, 0, 0, 0.4);
+    0.12em 0.12em 0 color-mix(in srgb, var(--c) 45%, #000);
 }
 
 /* slot number, top-right */
@@ -341,7 +348,7 @@ html, body { overflow: hidden; }
    drift up from the bottom. Sits under the title/icon (earlier in the DOM)
    and under the selection frame (::after). */
 .bar.smoulder {
-  background-image: radial-gradient(120% 45% at 50% 100%, rgba(228, 90, 30, 0.28), transparent 70%);
+  background-image: radial-gradient(120% 45% at 50% 100%, rgba(228, 90, 30, 0.28), transparent 70%), var(--surface);
 }
 
 .cracks {
