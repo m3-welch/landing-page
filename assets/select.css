@@ -410,3 +410,18 @@ html, body { overflow: hidden; }
   .cracks path { animation: none; }
   .ember { animation: none; opacity: 0.8; bottom: var(--rest-y, 10%); }
 }
+
+@media (max-width: 700px), (orientation: portrait) and (max-width: 1000px) {
+  /* Rows are wide and short, so stretching the (tall) crack drawing across
+     them squashes it. Turn it on its side instead: the drawing's long axis
+     runs along the row and the cracks spread in from the right edge. */
+  .cracks {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100cqh;
+    height: 100cqw;
+    transform-origin: 0 0;
+    transform: rotate(-90deg) translateX(-100%);
+  }
+}
