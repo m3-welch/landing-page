@@ -26,6 +26,22 @@
   roster.style.setProperty("--max-lines", maxLines);
   roster.style.setProperty("--max-chars", maxChars);
 
+  // Embers for smouldering (teaser) bars: random size, position, speed, drift.
+  roster.querySelectorAll(".embers").forEach((box) => {
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement("span");
+      e.className = "ember";
+      const r = (min, max) => (min + Math.random() * (max - min)).toFixed(2);
+      e.style.setProperty("--x", `${r(8, 92)}%`);
+      e.style.setProperty("--s", `${Math.random() < 0.3 ? 6 : Math.random() < 0.5 ? 4 : 2}px`);
+      e.style.setProperty("--d", `${r(3.5, 7)}s`);
+      e.style.setProperty("--delay", `${r(-7, 0)}s`);
+      e.style.setProperty("--drift", `${r(-24, 24)}px`);
+      e.style.setProperty("--rest-y", `${r(4, 60)}%`);
+      box.appendChild(e);
+    }
+  });
+
   // Typewriter: the real text stays for screen readers, a typed copy is shown.
   const typers = new Map();
   bars.forEach((bar) => {

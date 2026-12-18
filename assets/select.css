@@ -335,3 +335,78 @@ html, body { overflow: hidden; }
   .info-typed { font-size: 20px; }
   .info-cta { padding-top: 8px; font-size: 10px; }
 }
+
+/* ---------- Smouldering locked bar (teaser) ----------
+   Still locked and dark, but cracks glow through the surface and embers
+   drift up from the bottom. Sits under the title/icon (earlier in the DOM)
+   and under the selection frame (::after). */
+.bar.smoulder {
+  background-image: radial-gradient(120% 45% at 50% 100%, rgba(228, 90, 30, 0.28), transparent 70%);
+}
+
+.cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.cracks path {
+  fill: none;
+  stroke: #ff7a1f;
+  stroke-width: 3px;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 0 3px #ff5a00) drop-shadow(0 0 8px rgba(255, 70, 0, 0.6));
+  animation: crack-glow 2.4s steps(4) infinite alternate;
+}
+/* thinner branches */
+.cracks path:not(:first-child) { stroke-width: 2px; }
+.cracks path:nth-child(3n)   { animation-delay: -0.8s; }
+.cracks path:nth-child(3n+1) { animation-delay: -1.6s; }
+
+@keyframes crack-glow {
+  0%   { stroke: #b8400f; opacity: 0.55; }
+  100% { stroke: #ffb347; opacity: 1; }
+}
+
+/* the cracks spread a little further while the bar is selected */
+.bar.smoulder.is-active .cracks path { animation-duration: 0.9s; }
+
+.embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ember {
+  position: absolute;
+  bottom: -8px;
+  left: var(--x);
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  background: #ffb347;
+  box-shadow: 0 0 6px 1px #ff6a00;
+  opacity: 0;
+  animation: ember-rise var(--d, 5s) linear var(--delay, 0s) infinite;
+}
+.ember:nth-child(3n)   { background: #ff7a1f; }
+.ember:nth-child(4n+1) { background: #ffe08a; }
+
+@keyframes ember-rise {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 1; }
+  35%  { transform: translate(var(--drift), -30cqh); }
+  65%  { transform: translate(calc(var(--drift) * -0.6), -60cqh); opacity: 0.85; }
+  100% { transform: translate(var(--drift), -92cqh); opacity: 0; }
+}
+
+.bar.smoulder.is-active .ember { animation-duration: calc(var(--d, 5s) * 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cracks path { animation: none; }
+  .ember { animation: none; opacity: 0.8; bottom: var(--rest-y, 10%); }
+}
