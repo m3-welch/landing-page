@@ -31,6 +31,16 @@ jobs:
           cp -r index.html assets about contact _site/
           rm -f _site/about/img/.gitkeep
 
+      # Pages lets browsers cache CSS/JS for hours but HTML for minutes, so a
+      # new page can load with old styles/scripts. Stamp each asset link with
+      # this commit so every deploy fetches fresh copies.
+      - name: Cache-bust asset links
+        run: |
+          v="${GITHUB_SHA::7}"
+          find _site -name '*.html' -exec \
+            sed -i -E "s#(assets/[A-Za-z0-9_-]+\.(css|js))\"#\1?v=${v}\"#g" {} +
+          grep -rho 'assets/[^"]*?v=[^"]*' _site | sort -u
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
